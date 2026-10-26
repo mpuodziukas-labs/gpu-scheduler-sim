@@ -29,6 +29,9 @@ def report(seed):
 
 
 def main(argv):
+    if argv:
+        print("evaluate: unexpected argument: " + argv[0], file=sys.stderr)
+        return 2
     out = report(SEED)
     print(out, end="")
     return 1 if "FAIL" in out.split("\n\n", 1)[1] else 0
