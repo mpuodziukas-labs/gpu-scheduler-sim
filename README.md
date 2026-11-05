@@ -2,6 +2,8 @@
 
 Proves: GPU job scheduling trade-offs, as a labelled simulation with invariant checks. Verify in 60s: `python3 evaluate.py`.
 
+Where this fits: NIST SP 800-53 Rev. 5 families System and Communications Protection; System and Information Integrity (family names only, no control text claimed). Sources in SOURCES.md.
+
 Shows how queue policy choice (FIFO, EASY backfill, gang-aware bin-packing) changes GPU utilization, wait time and fragmentation on a shared accelerator cluster, using a seeded simulation.
 
 This is a SIMULATION. It needs no GPU, runs on the Python 3 standard library, and costs nothing to run.
