@@ -19,7 +19,6 @@ This is a SIMULATION. It needs no GPU, runs on the Python 3 standard library, an
 | Out of scope | Real cluster behavior, vendor schedulers, preemption, migration, topology, failures, quotas, multi-tenant isolation and statistical significance across seeds (see Limitations). |
 | Owner | Michael Puodziukas, michael@puodziukas.dev |
 | Opened | 2026-10-10 |
-| Last verified | 2026-10-25, `output sha256: b56e27b0507a64ab` |
 | Oracle | `python3 evaluate.py`, last line `output sha256: b56e27b0507a64ab`; `python3 mutants.py`, last line `mutants killed 24/24` |
 | Dependencies | Runtime: Python 3 standard library only. Test: pytest (also needed by mutants.py). |
 | Supported platforms | macOS (both oracles measured here, rc=0); Linux through the ubuntu-latest runner in .github/workflows/ci.yml (not measured here). |
