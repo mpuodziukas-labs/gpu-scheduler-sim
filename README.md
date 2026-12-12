@@ -1,19 +1,19 @@
 # gpu-scheduler-sim
 
-Proves: GPU job scheduling trade-offs, as a labelled simulation with invariant checks. Verify in 60s: `python3 evaluate.py`.
-
-Shows how queue policy choice (FIFO, EASY backfill, gang-aware bin-packing) changes GPU utilization, wait time and fragmentation on a shared accelerator cluster, using a seeded simulation.
+Compares three queue policies (FIFO, EASY backfill, gang-aware bin-packing) on utilization, wait time and fragmentation, using one seeded synthetic workload (500 jobs, 8 nodes x 8 GPUs) in a labelled simulation. A replay checker fails the run if any schedule double-books a GPU or starts a gang job short of nodes. Command: `python3 evaluate.py`.
 
 This is a SIMULATION. It needs no GPU, runs on the Python 3 standard library, and costs nothing to run.
 
-## Run it in 60 seconds
+Spec: [SPEC.md](SPEC.md), one oracle command per requirement. `python3 tools/spec_trace.py --table` prints which test covers each requirement.
+
+## Running the simulation
 
 ```
 python3 evaluate.py
 python3 -m pip install pytest && python3 -m pytest -q
 ```
 
-`evaluate.py` finishes in about a second and exits nonzero if any scheduling invariant fails. Output:
+`evaluate.py` took about 0.1 s of wall time on one laptop (timed once) and exits nonzero if any scheduling invariant fails. Output:
 
 ```
 SIMULATION (synthetic workload, not a production scheduler): seed=7, 500 jobs, 8 nodes x 8 GPUs
@@ -37,20 +37,18 @@ Columns: utilization = GPU-minutes of work / (total GPUs x makespan). Wait = sta
 - `easy_backfill`: FIFO plus EASY backfill. The head job gets a reserved start time; a later job may jump ahead only if it is placeable now and ends before that reservation. Durations are treated as exact.
 - `gang_binpack`: priority first, then largest job first so gangs claim whole nodes early; sub-node jobs are best-fit onto the fullest node that still fits.
 
-## Invariants (checked by an independent replay of the schedule log)
+## Invariants (a separate replay function in this repo checks them on the schedule log of each run)
 
-1. No node is ever over-allocated.
+1. No node is over-allocated at any point in a replayed log.
 2. Every job starts with its full allocation (all-or-nothing), and gangs sit on whole nodes.
-3. Backfill never starts the reserved head job later than its reservation.
+3. In the replayed logs, backfill starts the reserved head job no later than its reservation.
 4. Same seed gives an identical output hash; a different seed gives a different one.
 
 Three planted buggy policies (over-allocation, partial gang start, backfill that ignores the reservation) live in `sim.py`; the tests assert the checker reports each of them.
 
-## Honesty Statement
+## Limits
 
 Results here are exactly what `python3 evaluate.py` printed for seed 7 on a synthetic workload. They say how these three policies behave on that generated load, not how any real cluster or vendor scheduler behaves. Other seeds, loads and job mixes can change the ranking.
-
-## Limitations
 
 - Synthetic workload only; no production traces.
 - A toy model, not a production scheduler: no preemption, no job migration, no topology or interconnect awareness, no failures, no fair-share quotas, no multi-tenant isolation.
