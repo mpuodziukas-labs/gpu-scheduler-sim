@@ -2,6 +2,8 @@
 
 Proves: GPU job scheduling trade-offs, as a labelled simulation with invariant checks. Verify in 60s: `python3 evaluate.py`.
 
+Requirements: Python 3, pytest.
+
 Result: `python3 -m pytest -q` prints `18 passed`.
 
 Shows how queue policy choice (FIFO, EASY backfill, gang-aware bin-packing) changes GPU utilization, wait time and fragmentation on a shared accelerator cluster, using a seeded simulation.
@@ -17,7 +19,8 @@ python3 -m pip install pytest && python3 -m pytest -q
 
 `evaluate.py` finishes in about a second and exits nonzero if any scheduling invariant fails. Output:
 
-```
+<!-- results:start -->
+```text
 SIMULATION (synthetic workload, not a production scheduler): seed=7, 500 jobs, 8 nodes x 8 GPUs
 
 | policy | utilization | mean wait (min) | p95 wait (min) | makespan (min) | fragmentation | invariants |
@@ -28,6 +31,7 @@ SIMULATION (synthetic workload, not a production scheduler): seed=7, 500 jobs, 8
 
 output sha256: b56e27b0507a64ab
 ```
+<!-- results:end -->
 
 Columns: utilization = GPU-minutes of work / (total GPUs x makespan). Wait = start minus arrival, p95 by rank. Fragmentation = time-weighted share of idle GPUs that are not available as one block on a single node, measured only while jobs are waiting. The sha256 line is the hash of the table text, so a rerun with the same seed must reproduce it exactly.
 
