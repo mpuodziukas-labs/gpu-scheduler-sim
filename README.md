@@ -14,7 +14,7 @@ This is a SIMULATION. It needs no GPU, runs on the Python 3 standard library, an
 
 ```
 python3 evaluate.py
-python3 -m pip install pytest && python3 -m pytest -q
+python3 -m pip install --require-hashes -r requirements-dev.txt && python3 -m pytest -q
 ```
 
 `evaluate.py` finishes in about a second and exits nonzero if any scheduling invariant fails. Output:
