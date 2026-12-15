@@ -35,6 +35,24 @@ output sha256: b56e27b0507a64ab
 
 Columns: utilization = GPU-minutes of work / (total GPUs x makespan). Wait = start minus arrival, p95 by rank. Fragmentation = time-weighted share of idle GPUs that are not available as one block on a single node, measured only while jobs are waiting. The sha256 line is the hash of the table text, so a rerun with the same seed must reproduce it exactly.
 
+## Across 50 seeds
+
+`python3 seeds.py` (or `make seeds`) reruns all three policies on 50 seeds (1 to 50) and exits nonzero if any invariant fails:
+
+```text
+SIMULATION sweep: 50 seeds, 500 jobs each, 8 nodes x 8 GPUs
+
+| policy | mean utilization | min | max | highest utilization (seeds) |
+|---|---|---|---|---|
+| fifo | 76.1% | 66.9% | 81.2% | 0/50 |
+| easy_backfill | 84.7% | 75.7% | 91.3% | 16/50 |
+| gang_binpack | 85.6% | 78.0% | 90.0% | 34/50 |
+
+invariants: 150/150 runs pass
+```
+
+The seed-7 table above is one draw. Across 50 seeds, `easy_backfill` and `gang_binpack` each beat FIFO on 50/50 seeds, and `gang_binpack` has the highest utilization on most of them but not all.
+
 ## What is modelled
 
 - 8 nodes x 8 GPUs. 500 jobs from a seeded generator (arrival, GPUs requested from 1 to 32, duration, priority 0 to 2).
@@ -62,4 +80,4 @@ Results here are exactly what `python3 evaluate.py` printed for seed 7 on a synt
 - A toy model, not a production scheduler: no preemption, no job migration, no topology or interconnect awareness, no failures, no fair-share quotas, no multi-tenant isolation.
 - Backfill uses exact job durations; real users misestimate runtimes.
 - `gang_binpack` has no starvation protection for low-priority or small jobs, so its p95 wait can be worse than backfill's, as the table shows.
-- Single seed in the README table; the tests check invariants, not statistical significance.
+- The 50-seed sweep reports spread and win counts, not a significance test; all seeds share one workload generator.

@@ -1,6 +1,6 @@
 PYTHON ?= python3
 
-.PHONY: test mutants regen check
+.PHONY: test mutants regen check seeds
 
 # RESULTS_CMD prints the README results table from the repo evaluator
 RESULTS_CMD ?= $(PYTHON) report.py
@@ -22,3 +22,7 @@ regen:
 # exit 1 if the README results table differs from what report.py prints
 check:
 	$(PYTHON) tools/regen_table.py --check --cmd "$(RESULTS_CMD)"
+
+# reruns all policies on 50 seeds; exit 1 if any invariant fails
+seeds:
+	$(PYTHON) seeds.py 50
