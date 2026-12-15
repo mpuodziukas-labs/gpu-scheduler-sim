@@ -35,6 +35,14 @@ output sha256: b56e27b0507a64ab
 
 Columns: utilization = GPU-minutes of work / (total GPUs x makespan). Wait = start minus arrival, p95 by rank. Fragmentation = time-weighted share of idle GPUs that are not available as one block on a single node, measured only while jobs are waiting. The sha256 line is the hash of the table text, so a rerun with the same seed must reproduce it exactly.
 
+## Quickstart
+
+```sh
+make test
+```
+
+`make selftest` runs the planted-bug check: each planted bug must make the tests fail.
+
 ## Across 50 seeds
 
 `python3 seeds.py` (or `make seeds`) reruns all three policies on 50 seeds (1 to 50) and exits nonzero if any invariant fails:

@@ -26,3 +26,6 @@ check:
 # reruns all policies on 50 seeds; exit 1 if any invariant fails
 seeds:
 	$(PYTHON) seeds.py 50
+
+.PHONY: selftest
+selftest: mutants  ## planted-bug run: every planted bug must be caught
