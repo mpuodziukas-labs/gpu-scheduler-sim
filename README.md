@@ -1,6 +1,6 @@
 # gpu-scheduler-sim
 
-Proves: GPU job scheduling trade-offs, as a labelled simulation with invariant checks. Verify in 60s: `python3 evaluate.py`.
+Shows: GPU job scheduling trade-offs, as a labelled simulation with invariant checks. Run it in 60s: `python3 evaluate.py`.
 
 Requirements: Python 3, pytest.
 
