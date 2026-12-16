@@ -2,11 +2,31 @@
 
 Shows: GPU job scheduling trade-offs, as a labelled simulation with invariant checks. Run it in 60s: `python3 evaluate.py`.
 
+<!-- if-then:begin sha=e7eb131d -->
+Fails a policy that over-allocates a node, splits a gang job or backfills too far.
+
+| if | then | expect |
+|---|---|---|
+| you want to see three planted buggy scheduler policies each rejected by the invariant checker | run `bash scripts/planted-demo.sh` | exit 1, last lines below |
+
+```text
+FAIL BUG_overallocate node 0 over-allocated (11/8) by job 5
+FAIL BUG_partial_gang job 4: all-or-nothing violated (8/16 GPUs at start)
+FAIL BUG_greedy_backfill job 49: started 137 after its reservation 127
+```
+
+| caught | limit |
+|---|---|
+| BUG_overallocate: node 0 over-allocated (11/8) by job 5; BUG_partial_gang: job 4 all-or-nothing violated (8/16 GPUs at start); BUG_greedy_backfill: job 49 started 137 after its reservation 127 | A toy simulation on one synthetic workload. It has no preemption, migration, topology, failures or fair-share quotas. |
+
+Exit 1 here is the gate holding this repo's own planted cases. It does not grade any other result.
+<!-- if-then:end -->
+
 Requirements: Python 3, pytest.
 
 Result: `python3 -m pytest -q` prints `27 passed`.
 
-Shows how queue policy choice (FIFO, EASY backfill, gang-aware bin-packing) changes GPU utilization, wait time and fragmentation on a shared accelerator cluster, using a seeded simulation.
+Shows how queue policy choice (FIFO, EASY backfill, gang-aware bin-packing) changes GPU utilization, wait time and fragmentation on a shared accelerator cluster. It uses a seeded simulation.
 
 This is a SIMULATION. It needs no GPU, runs on the Python 3 standard library, and costs nothing to run.
 
