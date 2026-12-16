@@ -41,22 +41,24 @@ Each requirement names the command whose output decides it. A test covers a requ
 - **R10** Every requirement in this file is covered by a tagged test and every tag names a requirement; the test command fails otherwise. Oracle: `python3 tools/spec_trace.py SPEC.md tests` prints `spec-trace: GREEN requirements covered 10/10`.
 
 ## Edge cases
-| case | expected | requirement |
-|---|---|---|
-| a policy starts a job on a full node | checker reports `over-allocated`; `evaluate.py` exits nonzero | R6, R7 |
-| a gang starts one node short | checker reports `all-or-nothing violated` | R6 |
-| backfill ignores the head job's reservation | checker reports `after its reservation` | R6 |
-| seed 8 instead of 7 | different output hash | R2 |
-| README table edited by hand | README test fails | R8 |
-| a requirement added with no tagged test | `tests/test_spec_trace.py` fails naming it | R10 |
+| proving command | case | expected | requirement |
+|---|---|---|---|
+| `python3 -m pytest -q tests/test_sim.py::test_planted_overallocation_is_caught tests/test_sim.py::test_evaluate_exits_nonzero_if_invariant_fails` | a policy starts a job on a full node | checker reports `over-allocated`; `evaluate.py` exits nonzero | R6, R7 |
+| `python3 -m pytest -q tests/test_sim.py::test_planted_partial_gang_is_caught` | a gang starts one node short | checker reports `all-or-nothing violated` | R6 |
+| `python3 -m pytest -q tests/test_sim.py::test_planted_greedy_backfill_is_caught` | backfill ignores the head job's reservation | checker reports `after its reservation` | R6 |
+| `python3 -m pytest -q tests/test_sim.py::test_determinism_same_seed_same_hash` | seed 8 instead of 7 | different output hash | R2 |
+| `python3 -m pytest -q tests/test_sim.py::test_readme_matches_output` | README table edited by hand | README test fails | R8 |
+| `python3 -m pytest -q tests/test_spec_trace.py::test_an_uncovered_requirement_turns_the_checker_red` | a requirement added with no tagged test | `tests/test_spec_trace.py` fails naming it | R10 |
 
 ## Failure modes (pre-mortem)
-| cause | check |
-|---|---|
-| a README number drifts from the code | R8 compares the README block to the run output |
-| a test passes against a broken policy | R6: each of three planted bugs must be reported by the checker |
-| the reservation test passes vacuously | R5 asserts that reservations exist and backfills happen |
-| a pytest count in this file goes stale when tests are added | the R-line oracles above are re-run when the test count changes; R10 does not check counts |
+| proving command | cause | check |
+|---|---|---|
+| `python3 -m pytest -q tests/test_sim.py::test_readme_matches_output` | a README number drifts from the code | R8 compares the README block to the run output |
+| `python3 -m pytest -q tests/test_sim.py::test_planted_overallocation_is_caught tests/test_sim.py::test_planted_partial_gang_is_caught tests/test_sim.py::test_planted_greedy_backfill_is_caught` | a test passes against a broken policy | R6: each of three planted bugs must be reported by the checker |
+| `python3 -m pytest -q tests/test_sim.py::test_backfill_never_delays_head_reservation tests/test_sim.py::test_backfill_actually_backfills` | the reservation test passes vacuously | R5 asserts that reservations exist and backfills happen |
+
+## Not yet proved
+- A pytest count in this file goes stale when tests are added. The R-line oracles above are re-run when the test count changes; R10 does not check counts, and no command here proves it.
 
 ## Latency budget
 `python3 evaluate.py`: about 0.1 s wall time on one laptop, timed once, standard library only. `python3 -m pytest -q`: pytest reports about 0.3 seconds for the 27 tests.

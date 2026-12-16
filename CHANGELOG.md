@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- docs: every spec row names its proving command (2026-12-15)
 - docs: quickstart and selftest entry point
 - feat: 50-seed sweep (seeds.py, make seeds) with spread and win counts
 - docs: plain wording in README (2026-12-14)
