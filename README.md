@@ -80,9 +80,11 @@ The seed-7 table above is one draw. Across 50 seeds, `easy_backfill` and `gang_b
 
 Three planted buggy policies (over-allocation, partial gang start, backfill that ignores the reservation) live in `sim.py`; the tests assert the checker reports each of them.
 
-## Limits
+## Honesty Statement
 
 Results here are exactly what `python3 evaluate.py` printed for seed 7 on a synthetic workload. They say how these three policies behave on that generated load, not how any real cluster or vendor scheduler behaves. Other seeds, loads and job mixes can change the ranking.
+
+## Limitations
 
 - Synthetic workload only; no production traces.
 - A toy model, not a production scheduler: no preemption, no job migration, no topology or interconnect awareness, no failures, no fair-share quotas, no multi-tenant isolation.
